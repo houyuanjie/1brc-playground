@@ -1,0 +1,4 @@
+[tools]
+java = "lts"
+ruby = "4.0"
+scala-cli = "latest"

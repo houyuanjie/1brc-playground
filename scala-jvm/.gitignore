@@ -1,0 +1,9 @@
+.bsp/
+.scala-build/
+
+.metals/
+.vscode/
+
+.idea/
+
+out/
