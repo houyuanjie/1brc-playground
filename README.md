@@ -43,6 +43,6 @@ Cracow;12.6
 | JavaScript (Bun) | [javascript-bun/](javascript-bun/) | TODO | 现代 JavaScript 运行时   |
 | Ruby (JIT)       | [ruby-jit/](ruby-jit/)             | TODO | Ruby + YJIT/ZJIT         |
 | Rust             | [rust/](rust/)                     | TODO | 内存安全，零成本抽象     |
-| Scala (JVM)      | [scala-jvm/](scala-jvm/)           | TODO | JVM 函数式编程           |
+| Scala (JVM)      | [scala-jvm/](scala-jvm/)           | Done | JVM 函数式编程           |
 | Scala (Native)   | [scala-native/](scala-native/)     | TODO | 原生 Scala               |
 | Zig              | [zig/](zig/)                       | TODO | 显式控制流，显式内存分配 |
