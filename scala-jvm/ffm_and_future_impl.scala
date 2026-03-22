@@ -8,8 +8,8 @@ import java.util.concurrent as juc
 import scala.collection.mutable
 import scala.concurrent.duration.Duration
 import scala.concurrent.{Await, ExecutionContext, Future}
-import scala.util.Using
 import scala.util.control.NonFatal
+import scala.util.{Using, boundary}
 
 /*
  * 专为 1BRC 设计的轻量级、零锁哈希表
@@ -35,34 +35,37 @@ final class FastTable:
 
     /*
      * 字节级内存比较函数
-     * 直接在 MemorySegment 中逐字节比较两个站点名称是否相同
+     * 直接在 MemorySegment 中比较两个站点名称是否相同
      * 避免任何字符串创建，性能关键路径
      */
-    private def equals(segment: MemorySegment, off1: Long, off2: Long, len: Int): Boolean =
-        var i = 0
-        while i < len && segment.get(ValueLayout.JAVA_BYTE, off1 + i) ==
-                segment.get(ValueLayout.JAVA_BYTE, off2 + i)
-        do i += 1
-        i == len
+    private inline def equals(segment: MemorySegment, off1: Long, off2: Long, len: Int): Boolean =
+        MemorySegment.mismatch(segment, off1, off1 + len, segment, off2, off2 + len) == -1
 
     /*
      * 线性探测查找槽位
      */
-    private def probe(hash: Int, nameOffset: Long, nameLen: Int, segment: MemorySegment): Int =
+    private inline def probe(
+        hash: Int,
+        nameOffset: Long,
+        nameLen: Int,
+        segment: MemorySegment
+    ): Int =
         // 计算初始位置
         var pos = (hash ^ (hash >>> 16)) & MASK
         // 线性探测直到找到完全相同的名称或空槽
-        while nameLengths(pos) != 0 do
-            // 名称长度 + 字节内容双重比较，防止哈希碰撞误判
-            if nameLengths(pos) == nameLen && equals(segment, nameOffsets(pos), nameOffset, nameLen)
-            then return pos
-            pos = (pos + 1) & MASK
+        boundary:
+            while nameLengths(pos) != 0 do
+                // 防止哈希碰撞误判：名称长度 -> 名称字节内容
+                if nameLengths(pos) == nameLen &&
+                    equals(segment, nameOffsets(pos), nameOffset, nameLen)
+                then boundary.break() // 找到匹配的 pos
+                pos = (pos + 1) & MASK
         pos // 返回空槽位或已匹配位置
 
     /*
      * 插入或更新气象站统计信息
      */
-    private def insertOrUpdate(
+    def insertOrUpdateByName(
         hash: Int,
         nameOffset: Long,
         nameLen: Int,
@@ -90,12 +93,6 @@ final class FastTable:
             countValues(pos) += countV
 
     /*
-     * 单条记录更新：将一条 <站点;温度> 记录直接插入/合并到表中
-     */
-    def update(segment: MemorySegment, offset: Long, length: Int, hash: Int, value: Int): Unit =
-        this.insertOrUpdate(hash, offset, length, value, value, value.toLong, 1, segment)
-
-    /*
      * 多线程合并函数
      * 将另一个 FastTable 的全部有效记录合并到当前表
      * 复用 insertOrUpdate 实现增量聚合
@@ -103,7 +100,7 @@ final class FastTable:
     def mergeFrom(other: FastTable, segment: MemorySegment): Unit =
         for i <- 0 until CAPACITY do
             if other.nameLengths(i) > 0 then
-                this.insertOrUpdate(
+                this.insertOrUpdateByName(
                   other.hashValues(i),
                   other.nameOffsets(i),
                   other.nameLengths(i),
@@ -206,7 +203,8 @@ def processChunk(segment: MemorySegment, start: Long, size: Long): FastTable =
         if b == '\r' then offset += 1
         offset += 1 // 跳过 \n
 
-        table.update(segment, nameStart, nameLen, hash, temp)
+        // 增加或更新 1 条记录
+        table.insertOrUpdateByName(hash, nameStart, nameLen, temp, temp, temp.toLong, 1, segment)
 
     table
 
