@@ -36,13 +36,13 @@ Cracow;12.6
 
 ## 支持的语言
 
-| 语言             | 文件夹                             | 状态 | 说明                     |
-| ---------------- | ---------------------------------- | ---- | ------------------------ |
-| C                | [c/](c/)                           | TODO | 手动内存管理             |
-| Crystal          | [crystal/](crystal/)               | TODO | Ruby 语法，C 性能        |
-| JavaScript (Bun) | [javascript-bun/](javascript-bun/) | TODO | 现代 JavaScript 运行时   |
-| Ruby (JIT)       | [ruby-jit/](ruby-jit/)             | TODO | Ruby + YJIT/ZJIT         |
-| Rust             | [rust/](rust/)                     | TODO | 内存安全，零成本抽象     |
-| Scala (JVM)      | [scala-jvm/](scala-jvm/)           | Done | JVM 函数式编程           |
-| Scala (Native)   | [scala-native/](scala-native/)     | TODO | 原生 Scala               |
-| Zig              | [zig/](zig/)                       | TODO | 显式控制流，显式内存分配 |
+| 语言               | 文件夹                                | 状态   | 说明                |
+|------------------|------------------------------------|------|-------------------|
+| C                | [c/](c/)                           | TODO | 手动内存管理            |
+| Crystal          | [crystal/](crystal/)               | TODO | Ruby 语法，C 性能      |
+| JavaScript (Bun) | [javascript-bun/](javascript-bun/) | TODO | 现代 JavaScript 运行时 |
+| Ruby (JIT)       | [ruby-jit/](ruby-jit/)             | TODO | Ruby + YJIT/ZJIT  |
+| Rust             | [rust/](rust/)                     | TODO | 内存安全，零成本抽象        |
+| Scala (JVM)      | [scala-jvm/](scala-jvm/)           | Done | JVM 函数式编程         |
+| Scala (Native)   | [scala-native/](scala-native/)     | TODO | 原生 Scala          |
+| Zig              | [zig/](zig/)                       | TODO | 显式控制流，显式内存分配      |

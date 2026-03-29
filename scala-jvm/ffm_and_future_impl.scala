@@ -212,7 +212,7 @@ def processChunk(segment: MemorySegment, start: Long, size: Long): FastTable =
  * 主程序入口
  */
 @main
-def main(measurements_txt_path: String): Unit =
+def main(measurementsTxtPath: String): Unit =
     val parallelism            = sys.runtime.availableProcessors()
     val executorService        = juc.Executors.newFixedThreadPool(parallelism)
     given ec: ExecutionContext = ExecutionContext.fromExecutorService(executorService)
@@ -220,7 +220,7 @@ def main(measurements_txt_path: String): Unit =
     try
         Using.Manager: use =>
             // 自动关闭 RandomAccessFile 和 Arena
-            val file  = use(new RandomAccessFile(measurements_txt_path, "r"))
+            val file  = use(new RandomAccessFile(measurementsTxtPath, "r"))
             val arena = use(Arena.ofAuto())
 
             // 将整个文件映射为 MemorySegment（零拷贝）

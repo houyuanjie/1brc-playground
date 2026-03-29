@@ -1,0 +1,16 @@
+{
+    "name": "javascript-bun",
+    "module": "index.js",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "format": "prettier . --write"
+    },
+    "devDependencies": {
+        "@types/bun": "latest",
+        "prettier": "^3.8"
+    },
+    "peerDependencies": {
+        "typescript": "^5"
+    }
+}
